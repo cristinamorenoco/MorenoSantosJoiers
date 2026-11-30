@@ -21,3 +21,4 @@ exportados/*
 !brutos/.gitkeep
 !referencias/.gitkeep
 !exportados/.gitkeep
+marca/voces/*.onnx
