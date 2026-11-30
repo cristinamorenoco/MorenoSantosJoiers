@@ -22,4 +22,4 @@
 - Whisper: `faster-whisper` (modelo `small`, CPU, int8) en el entorno virtual `.venv` (`source .venv/bin/activate`). Usar `language="es"` y `word_timestamps=True` para resaltar la palabra activa.
 - yt-dlp: descargar referencias a `referencias/` (dentro de `.venv`).
 - Remotion 4 + React 18: composición base `TituloReel` (1080x1920, 30 fps) en `remotion/src/`.
-- Voz en off (si no se graba voz propia): Piper TTS, local y gratuito. Voces en `marca/voces/` (`es_ES-sharvard-medium` con `-s 1` = mujer, `-s 0` = hombre; `es_ES-davefx-medium` = hombre). Ejemplo: `echo "texto" | piper -m marca/voces/es_ES-sharvard-medium.onnx -s 1 -f voz.wav`. Normalizar siempre a -14 LUFS.
+- Voz en off de la marca (si no se graba voz propia): **voz de mujer de Piper** (`marca/voces/es_ES-sharvard-medium.onnx`, hablante `-s 1`). Generar siempre con `scripts/voz.sh "texto o guion.txt" brutos/voz.wav`, que ya normaliza a -14 LUFS. No usar otras voces salvo que se pida.
