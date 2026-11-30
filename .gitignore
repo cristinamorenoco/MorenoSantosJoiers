@@ -11,3 +11,13 @@ Thumbs.db
 fotos-web-checklist.numbers/desktop.ini
 textos_web_morenosantos.numbers/desktop.ini
 
+
+# Edición de Reels
+.venv/
+remotion/node_modules/
+brutos/*
+referencias/*
+exportados/*
+!brutos/.gitkeep
+!referencias/.gitkeep
+!exportados/.gitkeep
