@@ -1,0 +1,8 @@
+{
+  "name": "morenosantosjoiers",
+  "private": true,
+  "description": "Web de Moreno Santos Joiers (HTML estático + Netlify Functions)",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}
