@@ -1,0 +1,9 @@
+{
+  "name": "morenosantosjoiers",
+  "private": true,
+  "description": "Web de Moreno Santos Joiers: HTML estático + tienda online (Netlify Functions + Stripe)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "stripe": "^23.2.0"
+  }
+}

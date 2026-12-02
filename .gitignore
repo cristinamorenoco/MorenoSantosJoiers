@@ -10,3 +10,6 @@ Thumbs.db
 
 fotos-web-checklist.numbers/desktop.ini
 textos_web_morenosantos.numbers/desktop.ini
+
+# Dependencias de las funciones de Netlify
+node_modules/

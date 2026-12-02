@@ -1,0 +1,160 @@
+/* Estilos de la tienda online (tienda.html, producto.html, gracias.html) */
+:root{--lilac:#B48FC8;--lilac-soft:#D4B8E8;--lilac-pale:#EDE0F5;--lilac-mist:#F7F2FC;--white:#FFFFFF;--off-white:#FAF8FC;--ink:#1A1520;--ink-mid:#4A3F52;--ink-light:#9A8FA5;--border:rgba(180,143,200,0.2);--ok:#4E7A5A;--aviso:#A0522D}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--ink);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden}
+img{max-width:100%;display:block}
+button{font-family:inherit}
+
+/* Navegación (igual que el resto de la web) */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.8rem 5rem;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;letter-spacing:.35em;text-transform:uppercase;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.7rem}
+.nav-links{display:flex;gap:2.5rem;list-style:none;margin-left:auto}
+.nav-links a{font-size:.65rem;font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-light);text-decoration:none;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--lilac);transition:width .35s}
+.nav-links a:hover,.nav-links a.active{color:var(--lilac)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-burger{display:none;background:none;border:none;font-size:1.5rem;color:var(--ink);cursor:pointer;padding:.2rem;line-height:1}
+.nav-carrito{position:relative;background:none;border:none;cursor:pointer;color:var(--ink);padding:.3rem;display:flex;align-items:center}
+.nav-carrito svg{width:22px;height:22px}
+.nav-carrito-num{position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--lilac);color:#fff;font-size:.62rem;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.nav-carrito-num[hidden]{display:none}
+
+/* Aviso de modo prueba */
+.aviso-prueba{position:fixed;top:0;left:0;right:0;z-index:101;background:var(--ink);color:#fff;text-align:center;font-size:.68rem;letter-spacing:.08em;padding:.45rem 1rem}
+body.en-prueba nav{top:1.85rem}
+body.en-prueba .tienda-hero{padding-top:11.5rem}
+body.en-prueba .ficha{padding-top:10.5rem}
+
+/* Cabecera */
+.tienda-hero{padding:10rem 5rem 3.5rem;background:var(--off-white);border-bottom:1px solid var(--border);text-align:center}
+.eyebrow{font-size:.6rem;font-weight:400;letter-spacing:.5em;text-transform:uppercase;color:var(--lilac);margin-bottom:1rem}
+.tienda-titulo{font-family:'Cormorant Garamond',serif;font-size:clamp(2.6rem,5vw,4.8rem);font-weight:300;line-height:1.05}
+.tienda-titulo em{font-style:italic;color:var(--lilac)}
+.tienda-sub{font-size:.85rem;line-height:1.9;color:var(--ink-light);margin:1.2rem auto 0;max-width:560px}
+.ventajas{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 2rem;margin-top:2rem;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mid)}
+.ventajas span::before{content:'◈ ';color:var(--lilac)}
+
+/* Filtros y rejilla */
+.tienda-main{padding:3rem 5rem 6rem}
+.filtros{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:3rem}
+.filtro{background:none;border:1px solid var(--border);color:var(--ink-mid);padding:.55rem 1.2rem;font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .25s}
+.filtro:hover{border-color:var(--lilac);color:var(--lilac)}
+.filtro.activo{background:var(--ink);border-color:var(--ink);color:#fff}
+.rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5rem 1.8rem}
+.tarjeta{text-decoration:none;color:inherit;display:block}
+.tarjeta-foto{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--lilac-mist)}
+.tarjeta-foto img{width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform .8s}
+.tarjeta-foto img.alt{position:absolute;inset:0;opacity:0}
+.tarjeta:hover .tarjeta-foto img.alt{opacity:1}
+.tarjeta:hover .tarjeta-foto img{transform:scale(1.03)}
+.etiqueta{position:absolute;top:.8rem;left:.8rem;background:var(--white);color:var(--ink);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;padding:.35rem .7rem;z-index:1}
+.etiqueta.agotado{background:var(--ink);color:#fff}
+.tarjeta-nombre{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:400;margin-top:1rem;line-height:1.25}
+.tarjeta-material{font-size:.68rem;color:var(--ink-light);margin-top:.3rem;letter-spacing:.04em}
+.precio{font-size:.85rem;font-weight:400;margin-top:.5rem;color:var(--ink)}
+.precio s{color:var(--ink-light);font-weight:300;margin-left:.5rem;font-size:.78rem}
+.vacio{text-align:center;color:var(--ink-light);font-size:.85rem;padding:3rem 0;grid-column:1/-1}
+
+/* Ficha de producto */
+.ficha{padding:9rem 5rem 6rem;display:grid;grid-template-columns:1.15fr 1fr;gap:5rem;align-items:start}
+.galeria-principal{aspect-ratio:4/5;background:var(--lilac-mist);overflow:hidden}
+.galeria-principal img{width:100%;height:100%;object-fit:cover}
+.miniaturas{display:flex;gap:.7rem;margin-top:.8rem;flex-wrap:wrap}
+.miniaturas button{width:72px;height:88px;border:1px solid var(--border);background:var(--lilac-mist);padding:0;cursor:pointer;overflow:hidden;opacity:.6;transition:opacity .2s,border-color .2s}
+.miniaturas button.activa,.miniaturas button:hover{opacity:1;border-color:var(--lilac)}
+.miniaturas img{width:100%;height:100%;object-fit:cover}
+.ficha-info{position:sticky;top:8rem}
+.migas{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-light);margin-bottom:1.5rem}
+.migas a{color:inherit;text-decoration:none}
+.migas a:hover{color:var(--lilac)}
+.ficha-nombre{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:300;line-height:1.1}
+.ficha-precio{font-size:1.15rem;font-weight:400;margin:1rem 0 .3rem}
+.ficha-precio s{color:var(--ink-light);font-weight:300;font-size:.95rem;margin-left:.6rem}
+.iva{font-size:.65rem;color:var(--ink-light);letter-spacing:.04em}
+.ficha-desc{font-size:.85rem;line-height:2;color:var(--ink-mid);margin:1.8rem 0}
+.detalles{list-style:none;border-top:1px solid var(--border);margin-bottom:1.8rem}
+.detalles li{display:flex;justify-content:space-between;gap:1rem;font-size:.75rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.detalles li span:first-child{color:var(--ink-light);letter-spacing:.06em}
+.detalles li span:last-child{text-align:right}
+.campo-talla{margin-bottom:1.3rem}
+.campo-talla label{display:block;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-light);margin-bottom:.6rem}
+.tallas{display:flex;flex-wrap:wrap;gap:.45rem}
+.tallas button{min-width:44px;height:44px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:.8rem;color:var(--ink);transition:all .2s}
+.tallas button:hover{border-color:var(--lilac)}
+.tallas button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ayuda-talla{font-size:.68rem;color:var(--ink-light);margin-top:.6rem}
+.ayuda-talla a{color:var(--lilac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:1.15rem 2rem;background:var(--ink);color:#fff;border:none;font-size:.66rem;font-weight:400;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;transition:background .3s;text-decoration:none}
+.btn:hover{background:var(--lilac)}
+.btn:disabled{background:var(--ink-light);cursor:not-allowed}
+.btn-sec{background:none;color:var(--ink);border:1px solid var(--border);margin-top:.7rem}
+.btn-sec:hover{background:var(--lilac-mist);border-color:var(--lilac)}
+.msg-error{color:var(--aviso);font-size:.75rem;margin-top:.8rem;min-height:1em}
+.garantias{list-style:none;margin-top:2rem;display:grid;gap:.7rem}
+.garantias li{font-size:.72rem;color:var(--ink-mid);display:flex;gap:.7rem;line-height:1.6}
+.garantias li::before{content:'◈';color:var(--lilac);font-size:.6rem;margin-top:.2rem}
+.no-encontrado{padding:12rem 1.5rem 6rem;text-align:center}
+
+/* Carrito lateral */
+.carrito-fondo{position:fixed;inset:0;background:rgba(26,21,32,.4);z-index:9500;opacity:0;pointer-events:none;transition:opacity .3s}
+.carrito-fondo.abierto{opacity:1;pointer-events:auto}
+.carrito{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100%;background:var(--white);z-index:9501;transform:translateX(100%);transition:transform .35s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(26,21,32,.12)}
+.carrito.abierto{transform:none}
+.carrito-cab{display:flex;justify-content:space-between;align-items:center;padding:1.6rem 1.6rem 1.2rem;border-bottom:1px solid var(--border)}
+.carrito-cab h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.7rem}
+.carrito-cerrar{background:none;border:none;font-size:1.6rem;cursor:pointer;color:var(--ink-light);line-height:1}
+.carrito-lista{flex:1;overflow-y:auto;padding:1rem 1.6rem}
+.linea{display:grid;grid-template-columns:72px 1fr auto;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border);align-items:start}
+.linea img{width:72px;height:88px;object-fit:cover;background:var(--lilac-mist)}
+.linea-nombre{font-family:'Cormorant Garamond',serif;font-size:1.1rem;line-height:1.2}
+.linea-detalle{font-size:.68rem;color:var(--ink-light);margin-top:.25rem}
+.cantidad{display:inline-flex;align-items:center;border:1px solid var(--border);margin-top:.6rem}
+.cantidad button{width:30px;height:30px;background:none;border:none;cursor:pointer;font-size:.95rem;color:var(--ink)}
+.cantidad button:disabled{color:var(--ink-light);cursor:default}
+.cantidad span{min-width:24px;text-align:center;font-size:.8rem}
+.linea-precio{font-size:.8rem;text-align:right}
+.quitar{display:block;background:none;border:none;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-light);cursor:pointer;margin-top:.6rem;margin-left:auto;text-decoration:underline}
+.carrito-pie{padding:1.4rem 1.6rem 1.8rem;border-top:1px solid var(--border);background:var(--off-white)}
+.total{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.4rem}
+.total strong{font-weight:400}
+.nota-envio{font-size:.66rem;color:var(--ink-light);margin-bottom:1.1rem}
+.pagos{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-light);margin-top:.9rem}
+.carrito-vacio{text-align:center;color:var(--ink-light);font-size:.82rem;padding:3rem 0}
+
+/* Gracias */
+.gracias{min-height:70vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:10rem 1.5rem 5rem;background:var(--off-white)}
+.gracias-caja{max-width:560px}
+.gracias p{font-size:.88rem;line-height:2;color:var(--ink-mid);margin-top:1.2rem}
+.gracias .btn{width:auto;margin-top:2rem}
+
+/* Pie */
+footer{padding:3rem 5rem;background:var(--white);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2rem}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:.6rem}
+.footer-links{display:flex;gap:2rem}
+.footer-links a{font-size:.6rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-light);text-decoration:none;transition:color .3s}
+.footer-links a:hover{color:var(--lilac)}
+.footer-copy{font-size:.58rem;letter-spacing:.1em;color:rgba(154,143,165,.5)}
+
+/* Responsive */
+@media(max-width:1100px){.rejilla{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1024px){nav{padding:1.5rem 2.5rem}.tienda-hero{padding:8rem 2.5rem 3rem}.tienda-main{padding:3rem 2.5rem 5rem}.ficha{padding:8rem 2.5rem 5rem;gap:3rem}footer{padding:2.5rem}}
+@media(max-width:768px){
+  nav{padding:1rem 1rem;backdrop-filter:none}
+  .nav-burger{display:block}
+  .nav-carrito{margin-left:auto}
+  .nav-links{display:none;position:fixed;inset:0;z-index:99;background:rgba(255,255,255,0.97);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;list-style:none;margin:0}
+  .nav-links.open{display:flex}
+  .nav-links a{font-size:.9rem;letter-spacing:.3em}
+  .tienda-hero{padding:7rem 1rem 2.5rem}
+  body.en-prueba .tienda-hero{padding-top:8.5rem}
+  .tienda-main{padding:2rem 1rem 4rem}
+  .rejilla{grid-template-columns:repeat(2,1fr);gap:2rem 1rem}
+  .tarjeta-nombre{font-size:1.05rem}
+  .ficha{grid-template-columns:1fr;padding:6rem 1rem 4rem;gap:2rem}
+  body.en-prueba .ficha{padding-top:7.5rem}
+  .ficha-info{position:static}
+  .gracias{padding:8rem 1rem 4rem}
+  footer{padding:2rem 1rem;flex-direction:column;text-align:center;gap:1.2rem}
+  .footer-links{flex-wrap:wrap;justify-content:center;gap:1.2rem}
+}
