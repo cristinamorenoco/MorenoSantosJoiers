@@ -7,10 +7,13 @@ export { catalogo };
 // Opciones de envío que verá el cliente al pagar (importes en euros, IVA incluido).
 // Cámbialas aquí cuando decidas las tarifas definitivas.
 export const ENVIOS = [
-  { nombre: 'Envío asegurado a domicilio (España peninsular y Baleares)', precio: 0, diasMin: 2, diasMax: 5 },
+  { nombre: 'Envío asegurado gratis (península y Baleares)', precio: 0, diasMin: 2, diasMax: 5 },
   { nombre: 'Recogida en tienda · Carrer de l\'Escorial, 162 (Gràcia)', precio: 0, diasMin: 1, diasMax: 2 },
 ];
 export const PAISES_ENVIO = ['ES'];
+// Stripe solo filtra por país: estos códigos postales (Canarias, Ceuta, Melilla) se avisan al cliente
+// y, si llega un pedido con ellos, queda marcado en el registro para revisarlo.
+export const CP_SIN_ENVIO = /^(35|38|51|52)/;
 
 export function buscarProducto(ref) {
   return catalogo.productos.find((p) => p.ref === ref) || null;

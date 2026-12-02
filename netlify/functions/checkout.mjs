@@ -2,13 +2,18 @@
 // Los precios se toman SIEMPRE del catálogo del servidor, nunca del navegador.
 // Necesita STRIPE_SECRET_KEY en Netlify (sk_test_… para pruebas, sk_live_… para vender).
 import Stripe from 'stripe';
-import { buscarProducto, stockDisponible, ENVIOS, PAISES_ENVIO, respuesta } from '../lib/tienda.mjs';
+import { catalogo, buscarProducto, stockDisponible, ENVIOS, PAISES_ENVIO, respuesta } from '../lib/tienda.mjs';
 
 const MAX_LINEAS = 20;
 
 export default async (req) => {
   if (req.method !== 'POST') return respuesta(405, { error: 'Método no permitido' });
   if (!process.env.STRIPE_SECRET_KEY) return respuesta(500, { error: 'La tienda aún no está configurada.' });
+  // Seguro: mientras el catálogo esté en modo prueba, nunca se cobra dinero real
+  if (catalogo.modoPrueba && !process.env.STRIPE_SECRET_KEY.startsWith('sk_test_')) {
+    console.error('Modo prueba activo: usa una clave sk_test_ de Stripe');
+    return respuesta(503, { error: 'La tienda está en pruebas y no acepta pagos reales.' });
+  }
 
   let carrito;
   try {
@@ -79,7 +84,8 @@ export default async (req) => {
       })),
       phone_number_collection: { enabled: true },
       custom_text: {
-        submit: { message: `Al pagar aceptas nuestras condiciones de venta (${origen}/terminos.html). Tienes 14 días para devolver tu pieza.` },
+        shipping_address: { message: 'Enviamos a España peninsular e Islas Baleares. Por ahora no enviamos a Canarias, Ceuta ni Melilla.' },
+        submit: { message: `Al pagar aceptas nuestras condiciones de venta (${origen}/terminos.html#venta). Tienes 15 días para devolver tu pieza sin usar.` },
       },
       metadata: {
         // ref|talla|cantidad; … — lo usa el aviso de Stripe para descontar el stock

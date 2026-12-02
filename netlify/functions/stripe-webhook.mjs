@@ -1,7 +1,7 @@
 // Recibe los avisos de Stripe. Cuando un pago se completa, descuenta las piezas del stock.
 // Necesita STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET (whsec_…) en Netlify.
 import Stripe from 'stripe';
-import { registrarPedido, respuesta } from '../lib/tienda.mjs';
+import { registrarPedido, respuesta, CP_SIN_ENVIO } from '../lib/tienda.mjs';
 
 export default async (req) => {
   if (req.method !== 'POST') return respuesta(405, { error: 'Método no permitido' });
@@ -31,6 +31,8 @@ export default async (req) => {
         const [ref, , cantidad] = l.split('|');
         return { ref, cantidad: Number.parseInt(cantidad, 10) || 0 };
       });
+    const cp = sesion.collected_information?.shipping_details?.address?.postal_code || sesion.shipping_details?.address?.postal_code || '';
+    if (CP_SIN_ENVIO.test(cp)) console.warn('REVISAR: pedido con destino fuera de península y Baleares', sesion.id, cp);
     const nuevo = await registrarPedido(sesion.id, lineas);
     console.log(nuevo ? 'Pedido registrado' : 'Pedido ya registrado', sesion.id, sesion.metadata?.lineas);
   }

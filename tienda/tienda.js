@@ -136,7 +136,7 @@
     var error = el('p', { clase: 'msg-error', role: 'alert' });
     var pagar = el('button', { clase: 'btn', type: 'button', texto: 'Finalizar compra', onclick: function () { irAPagar(pagar, error); } });
     pie.appendChild(el('div', { clase: 'total' }, [el('span', { texto: 'Total' }), el('strong', { texto: eur.format(total) })]));
-    pie.appendChild(el('p', { clase: 'nota-envio', texto: 'IVA incluido. Envío asegurado gratis en España o recogida en tienda.' }));
+    pie.appendChild(el('p', { clase: 'nota-envio', texto: 'IVA incluido. Envío asegurado gratis a península y Baleares, o recogida en tienda.' }));
     pie.appendChild(pagar);
     pie.appendChild(error);
     pie.appendChild(el('div', { clase: 'pagos' }, ['Tarjeta', '·', 'Apple Pay', '·', 'Google Pay', '·', 'Pago seguro con Stripe']));
@@ -294,8 +294,8 @@
     info.appendChild(error);
     info.appendChild(el('a', { clase: 'btn btn-sec', href: 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, me interesa «' + p.nombre + '» (' + p.ref + ').'), target: '_blank', rel: 'noopener', texto: 'Consultar por WhatsApp' }));
     var garantias = el('ul', { clase: 'garantias' });
-    ['Envío asegurado gratis en España, o recogida en nuestra tienda de Gràcia.',
-     'Devolución en 14 días.',
+    ['Envío asegurado gratis a península y Baleares, o recogida en nuestra tienda de Gràcia.',
+     'Devolución en 15 días, con la pieza sin usar.',
      'Oro de primera ley y piedras certificadas.',
      'Grabado y ajuste de talla en nuestro taller.'].forEach(function (t) { garantias.appendChild(el('li', { texto: t })); });
     info.appendChild(garantias);
