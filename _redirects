@@ -1,3 +1,6 @@
+# Dominios secundarios y www -> dominio principal
+https://www.morenosantosjoiers.es/*      https://morenosantosjoiers.es/:splat  301!
+http://www.morenosantosjoiers.es/*       https://morenosantosjoiers.es/:splat  301!
 https://morenosantosjoiers.cat/*         https://morenosantosjoiers.es/:splat  301!
 https://www.morenosantosjoiers.cat/*     https://morenosantosjoiers.es/:splat  301!
 https://morenosantosjoiers.com/*         https://morenosantosjoiers.es/:splat  301!
@@ -6,4 +9,25 @@ https://morenosantosjoiers.online/*      https://morenosantosjoiers.es/:splat  3
 https://www.morenosantosjoiers.online/*  https://morenosantosjoiers.es/:splat  301!
 https://morenosantosjoiers.store/*       https://morenosantosjoiers.es/:splat  301!
 https://www.morenosantosjoiers.store/*   https://morenosantosjoiers.es/:splat  301!
-/taller.html /taller 301
+
+# Páginas retiradas
+/envios.html        /faq.html   301!
+/envios             /faq.html   301!
+/colecciones.html   /           301!
+/colecciones        /           301!
+/encargo.html       /taller     301!
+/encargo            /taller     301!
+/mantenimiento.html /           301!
+/mantenimiento      /           301!
+
+# Una sola URL por página (la del canonical)
+/index.html   /                301!
+/index        /                301!
+/taller.html  /taller          301!
+/atelier      /atelier.html    301!
+/boda         /boda.html       301!
+/nosotros     /nosotros.html   301!
+/contacto     /contacto.html   301!
+/faq          /faq.html        301!
+/privacidad   /privacidad.html 301!
+/terminos     /terminos.html   301!
