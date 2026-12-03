@@ -60,65 +60,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   
   
 
-  /* ─── PROMO LAYER ─── */
-  .promo-overlay {
-    position: fixed; inset: 0; z-index: 10000;
-    background: rgba(26,21,32,0.62);
-    display: flex; align-items: center; justify-content: center;
-    padding: 1.5rem;
-    animation: fadeDown .5s ease both;
-  }
-  html.promo-closed .promo-overlay { display: none; }
-  .promo-card {
-    position: relative;
-    display: grid; grid-template-columns: 1fr 1fr;
-    width: 100%; max-width: 760px;
-    background: var(--white);
-    box-shadow: 0 30px 80px rgba(26,21,32,0.35);
-  }
-  .promo-img {
-    width: 100%; height: 100%; min-height: 420px;
-    object-fit: cover; display: block;
-    order: 2;
-  }
-  .promo-body {
-    padding: 3rem 2.75rem;
-    display: flex; flex-direction: column; justify-content: center;
-    text-align: center;
-  }
-  .promo-eyebrow {
-    font-size: 0.6rem; font-weight: 400;
-    letter-spacing: 0.3em; text-transform: uppercase;
-    color: var(--lilac); margin-bottom: 1.25rem;
-  }
-  .promo-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 2.4rem; font-weight: 400; line-height: 1.1;
-    color: var(--ink); margin-bottom: 1.25rem;
-  }
-  .promo-title em { color: var(--ink); font-style: italic; }
-  .promo-text em { font-style: italic; }
-  .promo-text {
-    font-size: 0.8rem; line-height: 1.8; color: var(--ink-mid);
-  }
-  .promo-close {
-    position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2;
-    width: 40px; height: 40px; border-radius: 50%;
-    background: var(--white); border: 1px solid var(--border);
-    color: var(--ink); font-size: 1.4rem; line-height: 1;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: background .3s, color .3s;
-  }
-  .promo-close:hover { background: var(--lilac); color: var(--white); }
-  @media (max-width: 640px) {
-    .promo-card { grid-template-columns: minmax(0, 1fr); max-height: 92vh; overflow-y: auto; }
-    .promo-img { min-height: 0; height: 240px; order: -1; }
-    .promo-body { padding: 2rem 1.75rem 2.25rem; min-width: 0; }
-    .promo-title { font-size: 2rem; }
-    .promo-body .email-form input[type="email"] { min-width: 0; width: 100%; padding: 1.1rem 1rem; }
-    .promo-body .email-form button { padding: 1.1rem 1rem; }
-  }
-
   /* ─── NAV ─── */
   nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
@@ -936,51 +877,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </symbol>
 </svg>
 
-<!-- Capa promocional: próximamente Novecento -->
-<div class="promo-overlay" id="promoOverlay" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
-  <div class="promo-card">
-    <button class="promo-close" id="promoClose" aria-label="Cerrar">&times;</button>
-    <div class="promo-body">
-      <p class="promo-eyebrow">Próximamente</p>
-      <h2 class="promo-title" id="promoTitle">Novecento <em>Noventa Nove</em></h2>
-      <p class="promo-text">Firma italiana de alta joyería artesanal célebre por la técnica flexible <em>tubogas</em> utilizando oro y piedras preciosas</p>
-      <div id="promoSuccess" style="display:none; font-size:0.78rem; color:var(--lilac); letter-spacing:0.08em; padding:1.5rem 0;">
-        ✦ ¡Gracias! Te avisaremos en cuanto la colección esté disponible.
-      </div>
-      <p class="promo-avisa" style="font-size:0.78rem; color:var(--ink-light); line-height:1.8; letter-spacing:0.03em; margin:1.75rem 0 0;">Sé la primera en ver las joyas</p>
-      <form class="email-form" id="promoForm" method="POST" action="https://799f9e65.sibforms.com/serve/MUIFAMxBO0AtiQW_2AMaV3us0YVWanAFUXfi6VaqzrZWzX36Go5PinI9lnlGFEHN48S1BmBRcKITzB3wkl-2lIiZpAaFAf9RJRDMT6tpDVaT1zR6cGCGfEDj4AEuoFetpcrtRssmtUE1z9DXhhza57IApFL7OtM8-6RhnrM7C1q3czfMwYJf8LGBplmfQWzE6pKr3FkjqcBksRUsDw==" onsubmit="handlePromo(event)" style="margin:1.25rem auto 0;">
-        <input type="hidden" name="locale" value="es">
-        <input type="hidden" name="html_type" value="simple">
-        <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" style="display:none;">
-        <input type="email" name="EMAIL" placeholder="Tu correo electrónico" required>
-        <button type="submit">Avísame</button>
-        <label style="flex-basis:100%; order:3; display:flex; justify-content:flex-start; gap:0.3rem; align-items:flex-start; padding:0.9rem 1.5rem; font-family:'Jost',sans-serif; font-size:0.66rem; font-weight:300; letter-spacing:0.04em; line-height:1.6; color:var(--ink-mid); text-align:left;">
-          <input type="checkbox" name="OPT_IN" value="1" required style="flex:none; width:auto; margin:0.05rem 0 0 0; padding:0;">
-          <span>Acepto que me avisen cuando la colección Novecento Noventa Nove esté disponible en la tienda. He leído la <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--lilac);">política de privacidad</a>.</span>
-        </label>
-      </form>
-    </div>
-    <img class="promo-img" src="images/novecento-promo.jpg" alt="Collar y anillo tubogas de Novecento con diamantes" onerror="this.style.display='none'">
-  </div>
-</div>
-<script>
-(function () {
-  var KEY = 'ms-promo-novecento', root = document.documentElement;
-  try { if (localStorage.getItem(KEY) === '1') root.classList.add('promo-closed'); } catch (e) {}
-  function close() {
-    root.classList.add('promo-closed');
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-  }
-  document.getElementById('promoClose').addEventListener('click', close);
-  document.getElementById('promoOverlay').addEventListener('click', function (e) {
-    if (e.target === this) close();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') close();
-  });
-})();
-</script>
-
 <!-- Nav -->
 <nav>
   <a href="/" class="nav-logo"><img src="images/logo.png" alt="MS" style="height:38px;width:auto;vertical-align:middle;">Moreno Santos
@@ -1385,25 +1281,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <script>
-  // Aviso 999 (popup Novecento): envío a Brevo (lista Lanzamiento 999)
-  function handlePromo(e) {
-    e.preventDefault();
-    const form = document.getElementById('promoForm');
-    fetch(form.action, {
-      method: 'POST',
-      mode: 'no-cors',
-      body: new URLSearchParams(new FormData(form))
-    })
-      .then(() => {
-        form.style.display = 'none';
-        document.querySelector('.promo-avisa').style.display = 'none';
-        document.getElementById('promoSuccess').style.display = 'block';
-      })
-      .catch(() => {
-        alert('Ha habido un error. Por favor, inténtalo de nuevo.');
-      });
-  }
-
   // Newsletter form
   function handleNewsletter(e) {
     e.preventDefault();
