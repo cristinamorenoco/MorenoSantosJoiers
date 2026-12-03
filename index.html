@@ -706,6 +706,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .email-form button:hover { background: var(--ink); }
 
+  /* ─── BANNER SUSCRIPTORES ─── */
+  .subs-bar {
+    position: fixed; left: 50%; bottom: 1.5rem; z-index: 90;
+    transform: translate(-50%, 150%); opacity: 0;
+    width: calc(100% - 3rem); max-width: 720px;
+    display: flex; align-items: center; gap: 1.5rem;
+    padding: 1rem 1rem 1rem 1.75rem;
+    background: var(--white); border: 1px solid var(--border);
+    box-shadow: 0 12px 40px rgba(26,21,32,0.14);
+    transition: transform .6s ease, opacity .6s ease;
+  }
+  .subs-bar[hidden] { display: none; }
+  .subs-bar.show { transform: translate(-50%, 0); opacity: 1; }
+  .subs-bar-text { flex: 1; font-size: 0.74rem; line-height: 1.6; color: var(--ink-mid); }
+  .subs-bar-text strong {
+    display: block; font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; font-weight: 400; color: var(--ink);
+  }
+  .subs-bar-text strong em { color: var(--lilac); }
+  .subs-bar-cta {
+    padding: 0.9rem 1.4rem; background: var(--lilac); color: var(--white);
+    font-family: 'Jost', sans-serif; font-size: 0.6rem; font-weight: 400;
+    letter-spacing: 0.25em; text-transform: uppercase; text-decoration: none;
+    white-space: nowrap; transition: background .3s;
+  }
+  .subs-bar-cta:hover { background: var(--ink); }
+  .subs-bar-close {
+    background: none; border: none; cursor: pointer;
+    font-size: 1.3rem; line-height: 1; color: var(--ink-light); padding: 0.3rem;
+  }
+  .subs-bar-close:hover { color: var(--ink); }
+  @media (max-width: 640px) {
+    .subs-bar { bottom: 0.75rem; width: calc(100% - 1.5rem); flex-wrap: wrap; gap: 0.9rem; padding: 1.1rem 1.1rem 1.1rem 1.25rem; }
+    .subs-bar-text { flex-basis: calc(100% - 2.5rem); }
+    .subs-bar-close { position: absolute; top: 0.5rem; right: 0.5rem; }
+    .subs-bar-cta { flex: 1; text-align: center; }
+  }
+
   /* ─── FOOTER ─── */
   footer {
     padding: 3.5rem 5rem;
@@ -1244,26 +1282,64 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 <!-- Newsletter -->
-<section class="section-contact">
+<section class="section-contact" id="suscriptores">
   <div class="contact-inner">
-    <p class="section-label reveal">Únete a nuestra comunidad</p>
-    <h2 class="contact-title reveal reveal-delay-1">Recibe<br><em>las últimas novedades</em></h2>
-    <p class="contact-subtitle reveal reveal-delay-2">Sé la primera en descubrir nuevas piezas, eventos privados en el atelier y ediciones limitadas exclusivas.</p>
+    <p class="section-label reveal">Primero para suscriptoras</p>
+    <h2 class="contact-title reveal reveal-delay-1">Míralo<br><em>antes que nadie</em></h2>
+    <p class="contact-subtitle reveal reveal-delay-2">Las nuevas colecciones y marcas llegan primero a tu correo, antes que a la web o a Instagram. Así es como se enteraron de Novecento Noventa Nove.</p>
     <div id="newsletterSuccess" style="display:none; font-size:0.78rem; color:var(--lilac); letter-spacing:0.08em; padding:1.5rem 0;">
-      ✦ ¡Gracias! Te hemos añadido a nuestra lista.
+      ✦ ¡Gracias! Serás de las primeras en ver lo próximo que llegue.
     </div>
     <form class="email-form reveal reveal-delay-3" id="newsletterForm" name="newsletter" data-netlify="true" onsubmit="handleNewsletter(event)">
       <input type="hidden" name="form-name" value="newsletter">
       <input type="hidden" name="subject" value="[SUSCRIPCIÓN]">
       <input type="email" name="email" placeholder="Tu correo electrónico" required>
-      <button type="submit">Suscribirse</button>
+      <button type="submit">Quiero verlo antes</button>
       <label style="flex-basis:100%; order:3; display:flex; justify-content:flex-start; gap:0.3rem; align-items:flex-start; padding:0.9rem 1.5rem; font-family:'Jost',sans-serif; font-size:0.66rem; font-weight:300; letter-spacing:0.04em; line-height:1.6; color:var(--ink-mid); text-align:left;">
         <input type="checkbox" name="consentimiento" value="si" required style="flex:none; width:auto; margin:0.05rem 0 0 0; padding:0;">
-        <span>Acepto recibir la newsletter de Moreno Santos Joiers y he leído la <a href="privacidad.html" style="color:var(--lilac);">política de privacidad</a>.</span>
+        <span>Acepto recibir por correo las novedades de Moreno Santos Joiers y he leído la <a href="privacidad.html" style="color:var(--lilac);">política de privacidad</a>.</span>
       </label>
     </form>
   </div>
 </section>
+
+<!-- Banner: primero para suscriptoras -->
+<aside class="subs-bar" id="subsBar" aria-label="Suscripción a novedades" hidden>
+  <p class="subs-bar-text"><strong>Primero para <em>suscriptoras</em></strong>Las nuevas colecciones llegan antes a tu correo que a la web.</p>
+  <a class="subs-bar-cta" href="#suscriptores" id="subsBarCta">Quiero verlo antes</a>
+  <button class="subs-bar-close" id="subsBarClose" aria-label="Cerrar">&times;</button>
+</aside>
+<script>
+(function () {
+  var KEY = 'ms-subs-bar', bar = document.getElementById('subsBar');
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  var section = document.getElementById('suscriptores'), done = false;
+  function hide(remember) {
+    bar.classList.remove('show');
+    if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+    window.removeEventListener('scroll', check);
+  }
+  function check() {
+    if (done) return;
+    var cc = document.getElementById('cc-banner');
+    var ccVisible = cc && getComputedStyle(cc).display !== 'none';
+    var scrolled = window.scrollY > window.innerHeight * 0.8;
+    var nearForm = section && section.getBoundingClientRect().top < window.innerHeight;
+    if (scrolled && !ccVisible && !nearForm) {
+      bar.hidden = false;
+      requestAnimationFrame(function () { bar.classList.add('show'); });
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+  document.getElementById('subsBarClose').addEventListener('click', function () { done = true; hide(true); });
+  document.getElementById('subsBarCta').addEventListener('click', function () { done = true; hide(false); });
+  document.getElementById('newsletterForm').addEventListener('submit', function () {
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+  });
+  window.addEventListener('scroll', check, { passive: true });
+})();
+</script>
 
 <!-- Footer -->
 <footer>
