@@ -35,6 +35,19 @@
     if (!stock) return p.stock;          // si el servidor no responde, se muestra el del catálogo
     return stock[p.ref] != null ? stock[p.ref] : p.stock;
   }
+  function tarjetaProducto(p) {
+    var foto = el('div', { clase: 'tarjeta-foto' }, [el('img', { src: p.fotos[0], alt: p.nombre, loading: 'lazy' })]);
+    if (p.fotos[1]) foto.appendChild(el('img', { clase: 'alt', src: p.fotos[1], alt: '', loading: 'lazy' }));
+    if (disponible(p) <= 0) foto.appendChild(el('span', { clase: 'etiqueta agotado', texto: 'Agotado' }));
+    else if (p.unica) foto.appendChild(el('span', { clase: 'etiqueta', texto: 'Pieza única' }));
+    else if (p.precioAnterior) foto.appendChild(el('span', { clase: 'etiqueta', texto: 'Oferta' }));
+    return el('a', { clase: 'tarjeta', href: '/producto.html?ref=' + encodeURIComponent(p.ref) }, [
+      foto,
+      el('div', { clase: 'tarjeta-nombre', texto: p.nombre }),
+      el('div', { clase: 'tarjeta-material', texto: p.material }),
+      precioHtml(p, 'precio')
+    ]);
+  }
   function medir(evento, datos) {
     if (window.gtag) window.gtag('event', evento, datos || {});
   }
@@ -274,17 +287,7 @@
       var lista = catalogo.productos.filter(function (p) { return actual === 'Todo' || p.categoria === actual; });
       if (!lista.length) rejilla.appendChild(el('p', { clase: 'vacio', texto: 'Pronto habrá piezas en esta categoría.' }));
       lista.forEach(function (p) {
-        var foto = el('div', { clase: 'tarjeta-foto' }, [el('img', { src: p.fotos[0], alt: p.nombre, loading: 'lazy' })]);
-        if (p.fotos[1]) foto.appendChild(el('img', { clase: 'alt', src: p.fotos[1], alt: '', loading: 'lazy' }));
-        if (disponible(p) <= 0) foto.appendChild(el('span', { clase: 'etiqueta agotado', texto: 'Agotado' }));
-        else if (p.unica) foto.appendChild(el('span', { clase: 'etiqueta', texto: 'Pieza única' }));
-        else if (p.precioAnterior) foto.appendChild(el('span', { clase: 'etiqueta', texto: 'Oferta' }));
-        rejilla.appendChild(el('a', { clase: 'tarjeta', href: '/producto.html?ref=' + encodeURIComponent(p.ref) }, [
-          foto,
-          el('div', { clase: 'tarjeta-nombre', texto: p.nombre }),
-          el('div', { clase: 'tarjeta-material', texto: p.material }),
-          precioHtml(p, 'precio')
-        ]));
+        rejilla.appendChild(tarjetaProducto(p));
       });
     }
     pintar();
@@ -328,13 +331,8 @@
     ]));
     info.appendChild(el('h1', { clase: 'ficha-nombre', texto: p.nombre }));
     info.appendChild(precioHtml(p, 'ficha-precio'));
-    info.appendChild(el('div', { clase: 'iva', texto: 'IVA incluido' }));
-    info.appendChild(el('p', { clase: 'ficha-desc', texto: p.descripcion }));
-
-    var detalles = el('ul', { clase: 'detalles' });
-    [['Material', p.material], ['Piedras', p.piedras], ['Medidas', p.medidas], ['Referencia', p.ref]]
-      .forEach(function (d) { if (d[1]) detalles.appendChild(el('li', {}, [el('span', { texto: d[0] }), el('span', { texto: d[1] })])); });
-    info.appendChild(detalles);
+    info.appendChild(el('div', { clase: 'iva' }, ['IVA incluido. Envío asegurado gratis. ', el('a', { href: '#detalles-pieza', texto: 'Ver detalles' })]));
+    info.appendChild(el('p', { clase: 'ficha-resumen', texto: [p.material, p.piedras].filter(Boolean).join(' · ') }));
 
     var tallaElegida = '';
     var error = el('p', { clase: 'msg-error', role: 'alert' });
@@ -379,7 +377,88 @@
 
     cont.appendChild(el('div', { clase: 'galeria' }, [el('div', { clase: 'galeria-principal' }, [principal]), minis]));
     cont.appendChild(info);
+    pintarDetalles(p);
+    pintarRelacionados(p);
     medir('view_item', { currency: 'EUR', value: p.precio, items: [{ item_id: p.ref, item_name: p.nombre, price: p.precio }] });
+  }
+
+  // Bloque de pestañas bajo la ficha: detalles de la pieza, envío y devoluciones, pago
+  function pintarDetalles(p) {
+    var cont = $('#fichaDetalles');
+    if (!cont) return;
+    var quedan = disponible(p);
+    var estado = quedan <= 0 ? 'Agotada · consúltanos si podemos volver a hacerla'
+      : p.unica ? 'Pieza única · lista para enviar' : 'Disponible · lista para enviar';
+    function filas(titulo, datos) {
+      var ul = el('ul', { clase: 'detalles' });
+      datos.forEach(function (d) { if (d[1]) ul.appendChild(el('li', {}, [el('span', { texto: d[0] }), el('span', { texto: d[1] })])); });
+      return el('div', { clase: 'det-bloque' }, [el('h3', { texto: titulo }), ul]);
+    }
+    var whatsapp = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, me gustaría saber más sobre «' + p.nombre + '» (' + p.ref + ').');
+
+    var panelPieza = el('div', { clase: 'det-panel', id: 'panel-pieza', role: 'tabpanel', 'aria-labelledby': 'tab-pieza' }, [
+      el('div', { clase: 'det-intro' }, [
+        el('p', { clase: 'det-estado', texto: estado }),
+        el('h2', { clase: 'det-titulo', texto: p.nombre }),
+        el('p', { clase: 'det-texto', texto: p.descripcion })
+      ]),
+      filas('Detalles de la pieza', [['Categoría', p.categoria], ['Material', p.material], ['Piedras', p.piedras], ['Medidas', p.medidas],
+        ['Tallas', p.tallas && p.tallas.length ? p.tallas[0] + ' a ' + p.tallas[p.tallas.length - 1] : ''], ['Referencia', p.ref]]),
+      el('div', { clase: 'det-caja' }, [
+        el('p', { clase: 'det-caja-titulo', texto: 'Envío y entrega' }),
+        el('p', { texto: 'Envío asegurado y gratuito a península y Baleares en 2 a 5 días laborables. También puedes recogerla y pagarla en nuestra tienda de Gràcia. Si necesitas ajustar la talla o grabarla, lo hacemos en nuestro taller.' })
+      ]),
+      el('div', { clase: 'det-cta' }, [el('a', { clase: 'btn', href: whatsapp, target: '_blank', rel: 'noopener', texto: 'Pregunta por esta pieza' })])
+    ]);
+
+    var panelEnvio = el('div', { clase: 'det-panel', id: 'panel-envio', role: 'tabpanel', 'aria-labelledby': 'tab-envio', hidden: '' }, [
+      filas('Envío y devoluciones', [
+        ['Envío', 'Gratis y asegurado a península y Baleares'],
+        ['Plazo', '2 a 5 días laborables'],
+        ['Recogida en tienda', 'Carrer de l\'Escorial, 162 · Gràcia'],
+        ['Devolución', '15 días, con la pieza sin usar'],
+        ['Garantía', '3 años']
+      ]),
+      el('p', { clase: 'det-nota' }, ['Por ahora no enviamos a Canarias, Ceuta ni Melilla. Las condiciones completas están en los ', el('a', { href: '/terminos.html#venta', texto: 'términos de venta' }), '.'])
+    ]);
+
+    var panelPago = el('div', { clase: 'det-panel', id: 'panel-pago', role: 'tabpanel', 'aria-labelledby': 'tab-pago', hidden: '' }, [
+      filas('Formas de pago', [
+        ['Pago online', 'Con tarjeta, en la pasarela segura de Stripe'],
+        ['Pago en tienda', 'Resérvala online y págala al recogerla']
+      ]),
+      el('p', { clase: 'det-nota', texto: 'Las reservas para recoger en tienda se guardan ' + 3 + ' días. Nunca vemos ni guardamos los datos de tu tarjeta.' })
+    ]);
+
+    var pestanas = el('div', { clase: 'det-pestanas', role: 'tablist' });
+    var paneles = [panelPieza, panelEnvio, panelPago];
+    [['tab-pieza', 'Detalles de la pieza'], ['tab-envio', 'Envío y devoluciones'], ['tab-pago', 'Pago']].forEach(function (x, i) {
+      var b = el('button', { type: 'button', role: 'tab', id: x[0], 'aria-controls': paneles[i].id, 'aria-selected': i === 0 ? 'true' : 'false', texto: x[1],
+        onclick: function () {
+          pestanas.querySelectorAll('button').forEach(function (y, j) { y.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+          paneles.forEach(function (pn, j) { pn.hidden = j !== i; });
+        } });
+      pestanas.appendChild(b);
+    });
+    cont.appendChild(pestanas);
+    var marco = el('div', { clase: 'det-marco' }, paneles);
+    cont.appendChild(marco);
+    cont.hidden = false;
+  }
+
+  // "Descubre más": otras piezas, primero de la misma categoría
+  function pintarRelacionados(p) {
+    var cont = $('#fichaRelacionados');
+    if (!cont) return;
+    var otros = catalogo.productos.filter(function (x) { return x.ref !== p.ref; });
+    otros.sort(function (a, b) { return (b.categoria === p.categoria) - (a.categoria === p.categoria); });
+    otros = otros.slice(0, 4);
+    if (!otros.length) return;
+    cont.appendChild(el('h2', { clase: 'rel-titulo', texto: 'Descubre más piezas' }));
+    var rej = el('div', { clase: 'rejilla rel-rejilla' });
+    otros.forEach(function (x) { rej.appendChild(tarjetaProducto(x)); });
+    cont.appendChild(rej);
+    cont.hidden = false;
   }
 
   // ---------- gracias.html ----------

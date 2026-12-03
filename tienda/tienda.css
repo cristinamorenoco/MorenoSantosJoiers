@@ -153,6 +153,45 @@ footer{padding:3rem 5rem;background:var(--white);border-top:1px solid var(--bord
 .footer-links a:hover{color:var(--lilac)}
 .footer-copy{font-size:.58rem;letter-spacing:.1em;color:rgba(154,143,165,.5)}
 
+/* Ficha: bloque de pestañas, relacionados y banda de cita */
+.ficha-resumen{font-size:.8rem;color:var(--ink-mid);line-height:1.8;margin:1.4rem 0 1.6rem}
+.iva a{color:var(--lilac)}
+.ficha-detalles{padding:0 5rem 5rem;max-width:1180px;margin:0 auto}
+.det-pestanas{display:flex;gap:.4rem;flex-wrap:wrap}
+.det-pestanas button{background:var(--white);border:1px solid var(--border);border-bottom:none;padding:.8rem 1.3rem;font-family:'Jost',sans-serif;font-size:.6rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-light);cursor:pointer}
+.det-pestanas button[aria-selected="true"]{background:var(--lilac-mist);color:var(--ink);border-color:var(--lilac-soft)}
+.det-marco{border:1px solid var(--border);padding:4rem 2rem}
+.det-panel{max-width:680px;margin:0 auto}
+.det-intro{text-align:center;padding-bottom:3rem;border-bottom:1px solid var(--border);margin-bottom:3rem}
+.det-estado{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--lilac)}
+.det-titulo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.15;margin:1rem 0}
+.det-texto{font-size:.85rem;line-height:2;color:var(--ink-mid)}
+.det-bloque h3{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.5rem;margin-bottom:1rem}
+.det-bloque .detalles li{padding:1.1rem 0;font-size:.74rem}
+.det-bloque .detalles li span:first-child{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase}
+.det-caja{background:var(--off-white);border:1px solid var(--border);padding:1.6rem 1.8rem;margin-top:1rem}
+.det-caja-titulo{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-light);margin-bottom:.7rem}
+.det-caja p:last-child{font-size:.78rem;line-height:1.9;color:var(--ink-mid)}
+.det-cta{text-align:center;margin-top:2.5rem}
+.det-cta .btn{width:auto}
+.det-nota{font-size:.74rem;line-height:1.9;color:var(--ink-light);margin-top:.5rem}
+.det-nota a{color:var(--lilac)}
+.ficha-relacionados{padding:0 5rem 5rem}
+.rel-titulo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.8rem,2.6vw,2.4rem);text-align:center;margin-bottom:2.5rem}
+.rel-rejilla{grid-template-columns:repeat(4,1fr)}
+.banda-cita{background:var(--lilac-mist);text-align:center;padding:5rem 1.5rem}
+.banda-cita h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2rem,3vw,2.8rem)}
+.banda-cita h2 em{font-style:italic;color:var(--lilac)}
+.banda-cita p{font-size:.8rem;color:var(--ink-mid);margin:.8rem 0 2rem}
+.banda-cita .btn{width:auto}
+@media(max-width:1024px){.ficha-detalles,.ficha-relacionados{padding-left:2.5rem;padding-right:2.5rem}}
+@media(max-width:768px){
+  .ficha-detalles,.ficha-relacionados{padding:0 1rem 3.5rem}
+  .det-marco{padding:2.5rem 1.1rem}
+  .det-pestanas button{flex:1;padding:.75rem .5rem;letter-spacing:.1em}
+  .rel-rejilla{grid-template-columns:repeat(2,1fr)}
+}
+
 /* Responsive */
 @media(max-width:1100px){.rejilla{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:1024px){nav{padding:1.5rem 2.5rem}.tienda-hero{padding:8rem 2.5rem 3rem}.tienda-main{padding:3rem 2.5rem 5rem}.ficha{padding:8rem 2.5rem 5rem;gap:3rem}footer{padding:2.5rem}}
