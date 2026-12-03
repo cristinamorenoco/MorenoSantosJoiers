@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de la tienda — Moreno Santos</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tienda/tienda.css">
+<style>
+body{background:var(--off-white)}
+.panel{max-width:960px;margin:0 auto;padding:2.5rem 1rem 5rem}
+.panel-cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+.panel h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:2.2rem}
+.panel h1 em{font-style:italic;color:var(--lilac)}
+.panel h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.5rem;margin:2.5rem 0 1rem}
+.acciones-cab{display:flex;gap:.6rem}
+.acciones-cab button{width:auto;padding:.7rem 1.2rem}
+.login{max-width:380px;margin:12vh auto 0;background:var(--white);border:1px solid var(--border);padding:2.2rem}
+.login h1{margin-bottom:1.2rem}
+.login .campo{margin-bottom:1rem}
+.aviso{background:var(--ink);color:#fff;font-size:.72rem;padding:.6rem 1rem;margin-bottom:1.5rem}
+.reserva{background:var(--white);border:1px solid var(--border);padding:1.3rem 1.4rem;margin-bottom:1rem;display:grid;grid-template-columns:1fr auto;gap:1rem 2rem}
+.reserva-codigo{font-family:'Cormorant Garamond',serif;font-size:1.4rem}
+.reserva-meta{font-size:.72rem;color:var(--ink-light);margin-top:.2rem}
+.reserva-meta.urgente{color:var(--aviso)}
+.reserva-cliente{font-size:.82rem;margin-top:.8rem;line-height:1.8}
+.reserva-cliente a{color:var(--lilac);margin-right:1rem}
+.reserva ul{list-style:none;font-size:.8rem;margin-top:.7rem;line-height:1.8}
+.reserva-total{font-size:.9rem;font-weight:400;margin-top:.5rem}
+.reserva-botones{display:flex;flex-direction:column;gap:.5rem;min-width:170px}
+.reserva-botones .btn{padding:.85rem 1rem}
+.reserva-botones .btn-sec{margin-top:0}
+.vacio-panel{background:var(--white);border:1px solid var(--border);padding:2rem;text-align:center;font-size:.82rem;color:var(--ink-light)}
+table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border);font-size:.78rem}
+th,td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--border)}
+th{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-light);font-weight:400}
+td.num,th.num{text-align:right}
+td.cero{color:var(--aviso);font-weight:400}
+.tabla-scroll{overflow-x:auto}
+@media(max-width:640px){.reserva{grid-template-columns:1fr}.reserva-botones{flex-direction:row;min-width:0}.reserva-botones .btn{flex:1}}
+</style>
+</head>
+<body>
+
+<main class="panel">
+  <div id="login" class="login" hidden>
+    <h1>Panel de la <em>tienda</em></h1>
+    <form id="formLogin">
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="msg-error" id="errorLogin" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="contenido" hidden>
+    <div class="panel-cab">
+      <h1>Panel de la <em>tienda</em></h1>
+      <div class="acciones-cab">
+        <button class="btn btn-sec" type="button" id="recargar">Actualizar</button>
+        <button class="btn btn-sec" type="button" id="salir">Salir</button>
+      </div>
+    </div>
+    <div class="aviso" id="avisoPrueba" hidden>Tienda en modo prueba: las reservas y ventas son de prueba.</div>
+    <p class="msg-error" id="errorPanel" role="alert"></p>
+
+    <h2>Reservas para recoger en tienda</h2>
+    <div id="reservas"></div>
+
+    <h2>Stock de la tienda online</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>Pieza</th><th>Ref.</th><th class="num">Inicial</th><th class="num">Vendidas</th><th class="num">Disponibles</th></tr></thead>
+      <tbody id="stock"></tbody>
+    </table></div>
+    <p class="reserva-meta" style="margin-top:.8rem">«Disponibles» ya descuenta las piezas vendidas y las reservadas. Las ventas online se ven en Stripe.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var CLAVE = 'ms-admin';
+  var eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+  var fecha = function (iso) { return new Date(iso).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  function $(id) { return document.getElementById(id); }
+  function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+  function clave() { try { return sessionStorage.getItem(CLAVE) || ''; } catch (e) { return ''; } }
+  function guardarClave(c) { try { if (c) sessionStorage.setItem(CLAVE, c); else sessionStorage.removeItem(CLAVE); } catch (e) {} }
+
+  function api(metodo, cuerpo) {
+    return fetch('/api/admin', {
+      method: metodo,
+      headers: { 'Authorization': 'Bearer ' + clave(), 'Content-Type': 'application/json' },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) { guardarClave(''); mostrarLogin('Contraseña incorrecta.'); throw new Error(''); }
+        if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+        return d;
+      });
+    });
+  }
+
+  function mostrarLogin(msg) {
+    $('contenido').hidden = true; $('login').hidden = false;
+    $('errorLogin').textContent = msg || '';
+    $('clave').focus();
+  }
+
+  function pintar(d) {
+    $('login').hidden = true; $('contenido').hidden = false;
+    $('avisoPrueba').hidden = !d.modoPrueba;
+    $('errorPanel').textContent = '';
+
+    var cont = $('reservas'); cont.innerHTML = '';
+    if (!d.reservas.length) cont.appendChild(el('div', 'vacio-panel', 'No hay reservas pendientes.'));
+    d.reservas.forEach(function (r) {
+      var caja = el('div', 'reserva');
+      var info = el('div');
+      info.appendChild(el('div', 'reserva-codigo', r.codigo));
+      var horas = (new Date(r.expira) - Date.now()) / 3600000;
+      info.appendChild(el('div', 'reserva-meta' + (horas < 24 ? ' urgente' : ''), 'Reservada ' + fecha(r.fecha) + ' · caduca ' + fecha(r.expira)));
+      var cli = el('div', 'reserva-cliente');
+      cli.appendChild(el('strong', null, r.nombre)); cli.appendChild(document.createElement('br'));
+      var tel = r.telefono.replace(/[^\d+]/g, '');
+      var wa = tel.replace(/^\+/, ''); if (wa.length === 9) wa = '34' + wa;
+      [['tel:' + tel, r.telefono], ['https://wa.me/' + wa + '?text=' + encodeURIComponent('Hola ' + r.nombre + ', te escribimos de Moreno Santos por tu reserva ' + r.codigo + '.'), 'WhatsApp'], ['mailto:' + r.email + '?subject=' + encodeURIComponent('Tu reserva ' + r.codigo + ' · Moreno Santos'), r.email]]
+        .forEach(function (x) { var a = el('a', null, x[1]); a.href = x[0]; if (x[0].indexOf('http') === 0) { a.target = '_blank'; a.rel = 'noopener'; } cli.appendChild(a); });
+      info.appendChild(cli);
+      var ul = el('ul');
+      (r.lineas || []).forEach(function (l) { ul.appendChild(el('li', null, l.cantidad + ' × ' + l.nombre + (l.talla ? ' · talla ' + l.talla : '') + ' (' + l.ref + ') — ' + eur.format(l.precio * l.cantidad))); });
+      info.appendChild(ul);
+      info.appendChild(el('div', 'reserva-total', 'Total a cobrar: ' + eur.format(r.total)));
+
+      var botones = el('div', 'reserva-botones');
+      var vendida = el('button', 'btn', 'Vendida'); vendida.type = 'button';
+      var anular = el('button', 'btn btn-sec', 'Anular'); anular.type = 'button';
+      vendida.onclick = function () { accion(r.codigo, 'vendida', '¿Marcar la reserva ' + r.codigo + ' como vendida? Las piezas se descontarán del stock.', [vendida, anular]); };
+      anular.onclick = function () { accion(r.codigo, 'anular', '¿Anular la reserva ' + r.codigo + '? Las piezas volverán a estar a la venta.', [vendida, anular]); };
+      botones.appendChild(vendida); botones.appendChild(anular);
+      caja.appendChild(info); caja.appendChild(botones);
+      cont.appendChild(caja);
+    });
+
+    var tb = $('stock'); tb.innerHTML = '';
+    d.stock.forEach(function (s) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, s.nombre));
+      tr.appendChild(el('td', null, s.ref));
+      tr.appendChild(el('td', 'num', String(s.inicial)));
+      tr.appendChild(el('td', 'num', String(s.vendidas)));
+      tr.appendChild(el('td', 'num' + (s.disponibles === 0 ? ' cero' : ''), String(s.disponibles)));
+      tb.appendChild(tr);
+    });
+  }
+
+  function cargar() {
+    return api('GET').then(pintar).catch(function (e) {
+      if (!e.message) return;
+      if ($('contenido').hidden) mostrarLogin(e.message); else $('errorPanel').textContent = e.message;
+    });
+  }
+  function accion(codigo, tipo, pregunta, botones) {
+    if (!confirm(pregunta)) return;
+    botones.forEach(function (b) { b.disabled = true; });
+    api('POST', { codigo: codigo, accion: tipo }).then(pintar).catch(function (e) {
+      if (e.message) $('errorPanel').textContent = e.message;
+      botones.forEach(function (b) { b.disabled = false; });
+      cargar();
+    });
+  }
+
+  $('formLogin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    guardarClave($('clave').value);
+    $('errorLogin').textContent = 'Comprobando…';
+    cargar();
+  });
+  $('recargar').onclick = cargar;
+  $('salir').onclick = function () { guardarClave(''); $('clave').value = ''; mostrarLogin(); };
+
+  if (clave()) cargar(); else mostrarLogin();
+})();
+</script>
+</body>
+</html>

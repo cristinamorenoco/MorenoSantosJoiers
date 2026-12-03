@@ -58,6 +58,23 @@ export async function crearReserva(datos) {
   return { codigo, expira };
 }
 
+// Cierra una reserva activa: 'vendida' (la pieza se vendió en tienda) o 'anular' (vuelve a la venta).
+export async function cerrarReserva(codigo, accion) {
+  const store = almacen();
+  const reservas = await leerReservas();
+  const r = reservas[codigo];
+  if (!r) return null;
+  if (accion === 'vendida') {
+    const vendidos = await leerVendidos();
+    for (const { ref, cantidad } of r.lineas || []) vendidos[ref] = (vendidos[ref] || 0) + cantidad;
+    await store.setJSON(CLAVE_VENDIDOS(), vendidos);
+  }
+  delete reservas[codigo];
+  await store.setJSON(CLAVE_RESERVAS(), reservas);
+  await store.setJSON(`reserva-cerrada-${codigo}`, { ...r, accion, cerrada: new Date().toISOString() });
+  return r;
+}
+
 export async function stockDisponible() {
   const [vendidos, reservas] = await Promise.all([leerVendidos(), leerReservas()]);
   const reservado = {};
