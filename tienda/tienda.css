@@ -122,6 +122,23 @@ body.en-prueba .ficha{padding-top:10.5rem}
 .pagos{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-light);margin-top:.9rem}
 .carrito-vacio{text-align:center;color:var(--ink-light);font-size:.82rem;padding:3rem 0}
 
+/* Reserva en tienda */
+.form-reserva{display:flex;flex-direction:column;gap:.8rem}
+.reserva-intro{font-size:.74rem;line-height:1.7;color:var(--ink-mid)}
+.campo{display:flex;flex-direction:column;gap:.3rem}
+.campo label{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-light)}
+.campo input{padding:.8rem .9rem;border:1px solid var(--border);background:var(--white);font-family:'Jost',sans-serif;font-size:16px;font-weight:300;color:var(--ink);outline:none}
+.campo input:focus{border-color:var(--lilac)}
+.check{display:flex;gap:.6rem;align-items:flex-start;font-size:.68rem;line-height:1.6;color:var(--ink-mid)}
+.check input{margin-top:.25rem;accent-color:var(--lilac);flex-shrink:0}
+.check a{color:var(--lilac)}
+.form-reserva .btn-sec{margin-top:0}
+.reserva-ok{padding:1.5rem 0}
+.reserva-ok h3{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.8rem;margin-bottom:1rem}
+.reserva-ok p{font-size:.8rem;line-height:1.8;color:var(--ink-mid);margin-bottom:.7rem}
+.reserva-ok p.eyebrow{font-size:.6rem;color:var(--lilac);margin-bottom:.6rem}
+.reserva-ok a{color:var(--lilac)}
+
 /* Gracias */
 .gracias{min-height:70vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:10rem 1.5rem 5rem;background:var(--off-white)}
 .gracias-caja{max-width:560px}

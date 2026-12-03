@@ -112,6 +112,11 @@ const burger=document.getElementById('navBurger'),navMenu=document.querySelector
 if(burger){burger.addEventListener('click',()=>{const o=navMenu.classList.toggle('open');burger.textContent=o?'✕':'☰';document.body.style.overflow=o?'hidden':''});navMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navMenu.classList.remove('open');burger.textContent='☰';document.body.style.overflow=''}))}
 document.getElementById("anio").textContent=new Date().getFullYear();
 </script>
+<!-- Formulario oculto para que Netlify detecte las reservas y las envíe por email -->
+<form name="reserva" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="codigo"><input name="nombre"><input name="email"><input name="telefono">
+  <textarea name="piezas"></textarea><input name="total"><input name="expira">
+</form>
 <script src="/tienda/tienda.js" defer></script>
 <script src="/chat-widget.js" defer></script>
 </body>

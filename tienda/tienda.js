@@ -134,12 +134,89 @@
       ]));
     });
     var error = el('p', { clase: 'msg-error', role: 'alert' });
-    var pagar = el('button', { clase: 'btn', type: 'button', texto: 'Finalizar compra', onclick: function () { irAPagar(pagar, error); } });
+    var pagar = el('button', { clase: 'btn', type: 'button', texto: 'Pagar online', onclick: function () { irAPagar(pagar, error); } });
+    var reservar = el('button', { clase: 'btn btn-sec', type: 'button', texto: 'Recoger y pagar en tienda', onclick: function () { pintarFormReserva(total); } });
     pie.appendChild(el('div', { clase: 'total' }, [el('span', { texto: 'Total' }), el('strong', { texto: eur.format(total) })]));
     pie.appendChild(el('p', { clase: 'nota-envio', texto: 'IVA incluido. Envío asegurado gratis a península y Baleares, o recogida en tienda.' }));
     pie.appendChild(pagar);
+    pie.appendChild(reservar);
     pie.appendChild(error);
     pie.appendChild(el('div', { clase: 'pagos' }, ['Tarjeta', '·', 'Apple Pay', '·', 'Google Pay', '·', 'Pago seguro con Stripe']));
+  }
+
+  // ---------- recoger y pagar en tienda ----------
+  function campo(etiqueta, attrs) {
+    var id = 'res-' + attrs.name;
+    return el('div', { clase: 'campo' }, [el('label', { for: id, texto: etiqueta }), el('input', Object.assign({ id: id, required: 'required' }, attrs))]);
+  }
+  function pintarFormReserva(total) {
+    var pie = $('.carrito-pie');
+    pie.innerHTML = '';
+    var error = el('p', { clase: 'msg-error', role: 'alert' });
+    var acepto = el('input', { type: 'checkbox', id: 'res-acepto', required: 'required' });
+    var enviar = el('button', { clase: 'btn', type: 'submit', texto: 'Reservar' });
+    var form = el('form', { clase: 'form-reserva', novalidate: 'novalidate' }, [
+      el('p', { clase: 'reserva-intro', texto: 'Te guardamos las piezas 3 días. Pagas al recogerlas en la tienda (tarjeta, efectivo o Bizum). Sin pago online.' }),
+      campo('Nombre y apellidos', { name: 'nombre', type: 'text', autocomplete: 'name', maxlength: '100' }),
+      campo('Email', { name: 'email', type: 'email', autocomplete: 'email', maxlength: '150' }),
+      campo('Teléfono', { name: 'telefono', type: 'tel', autocomplete: 'tel', maxlength: '30' }),
+      el('label', { clase: 'check' }, [acepto, ' He leído la ', el('a', { href: '/privacidad.html', target: '_blank', texto: 'política de privacidad' }), ' y acepto que se usen mis datos para gestionar la reserva.']),
+      el('div', { clase: 'total' }, [el('span', { texto: 'A pagar en tienda' }), el('strong', { texto: eur.format(total) })]),
+      enviar,
+      el('button', { clase: 'btn btn-sec', type: 'button', texto: 'Volver', onclick: pintarCarrito }),
+      error
+    ]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var datos = {
+        nombre: form.nombre.value.trim(), email: form.email.value.trim(), telefono: form.telefono.value.trim(),
+        acepto: acepto.checked, carrito: leerCarrito()
+      };
+      if (!datos.nombre || !datos.email || !datos.telefono) { error.textContent = 'Rellena todos los campos.'; return; }
+      if (!acepto.checked) { error.textContent = 'Debes aceptar la política de privacidad.'; return; }
+      enviar.disabled = true; enviar.textContent = 'Un momento…'; error.textContent = '';
+      fetch('/api/reserva', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.d.error || 'No se ha podido hacer la reserva.');
+          avisarTienda(datos, res.d);
+          guardarCarrito([]);
+          medir('reserva_tienda', { currency: 'EUR', value: res.d.total });
+          pintarReservaHecha(res.d);
+        })
+        .catch(function (err) {
+          error.textContent = err.message && err.message !== 'Failed to fetch' ? err.message : 'No se ha podido conectar. Inténtalo de nuevo.';
+          enviar.disabled = false; enviar.textContent = 'Reservar';
+        });
+    });
+    pie.appendChild(form);
+    form.nombre.focus();
+  }
+  // Aviso a la tienda: formulario de Netlify «reserva» (llega por email si están activadas las notificaciones)
+  function avisarTienda(datos, r) {
+    var piezas = r.lineas.map(function (l) {
+      return l.cantidad + ' × ' + l.nombre + (l.talla ? ' (talla ' + l.talla + ')' : '') + ' [' + l.ref + '] ' + eur.format(l.precio * l.cantidad);
+    }).join('\n');
+    var cuerpo = new URLSearchParams({
+      'form-name': 'reserva', codigo: r.codigo, nombre: datos.nombre, email: datos.email, telefono: datos.telefono,
+      piezas: piezas, total: eur.format(r.total), expira: new Date(r.expira).toLocaleString('es-ES')
+    });
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: cuerpo.toString() }).catch(function () {});
+  }
+  function pintarReservaHecha(r) {
+    var lista = $('.carrito-lista'), pie = $('.carrito-pie');
+    lista.innerHTML = ''; pie.innerHTML = '';
+    var hasta = new Date(r.expira).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    lista.appendChild(el('div', { clase: 'reserva-ok' }, [
+      el('p', { clase: 'eyebrow', texto: 'Reserva confirmada' }),
+      el('h3', { texto: 'Código ' + r.codigo }),
+      el('p', { texto: 'Te guardamos tus piezas hasta el ' + hasta + '. Indica este código al llegar a la tienda; el pago (' + eur.format(r.total) + ') se hace allí.' }),
+      el('p', { texto: 'Carrer de l\'Escorial, 162, Local 2 · Gràcia, Barcelona' }),
+      el('p', { texto: 'Lunes a viernes 10:00–14:00 y 16:30–19:30 · Sábado 10:00–13:30' }),
+      el('p', {}, ['¿Dudas? ', el('a', { href: 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, tengo la reserva ' + r.codigo + '.'), target: '_blank', rel: 'noopener', texto: 'Escríbenos por WhatsApp' }), ' o llama al 932 190 011.'])
+    ]));
+    pie.appendChild(el('a', { clase: 'btn', href: 'https://maps.google.com/?q=Carrer+de+l%27Escorial+162+Barcelona', target: '_blank', rel: 'noopener', texto: 'Cómo llegar' }));
+    pie.appendChild(el('button', { clase: 'btn btn-sec', type: 'button', texto: 'Seguir mirando', onclick: cerrarCarrito }));
   }
   function cambiar(i, delta) {
     var c = leerCarrito();
