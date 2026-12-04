@@ -31,3 +31,6 @@ https://www.morenosantosjoiers.store/*   https://morenosantosjoiers.es/:splat  3
 /faq          /faq.html        301!
 /privacidad   /privacidad.html 301!
 /terminos     /terminos.html   301!
+
+# Documentos internos de marca: no publicar
+/marca/*  /  404!

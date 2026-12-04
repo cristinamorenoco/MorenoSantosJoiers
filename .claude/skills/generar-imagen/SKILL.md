@@ -43,9 +43,16 @@ En las sesiones cloud de Claude Code la clave la inyecta el proxy: no hace falta
 
 ## Reglas
 
+**Antes de nada, lee `marca/Moreno_Santos_Joiers_Base_Contenido_v1.md`** (base editorial de la marca)
+y respeta su dirección fotográfica, paleta (chocolate, negro, tonos piel en foto; lila solo en gráfica)
+y, sobre todo, la sección 10 «Veracidad del producto, IA y derechos», que manda sobre lo de abajo.
+
 - **No inventar joyas que se vendan como reales.** Si la imagen es para vender una pieza
   concreta, parte de la foto real con `--ref` y no cambies la pieza (forma, piedras, metal),
   solo el fondo, la luz o el ambiente.
+- Si se retoca con IA una foto de producto, el texto de la publicación debe incluir:
+  «Imágenes retocadas con IA; el tono del metal puede variar, consulta en tienda».
+- Las imágenes generadas son propuestas editoriales, nunca fotos documentales ni producto real.
 - Las imágenes se guardan en `imagenes-generadas/` (ignorada por git) salvo que se indique otra ruta.
 - Las imágenes de Gemini llevan una marca de agua invisible (SynthID); no intentes quitarla.
 - **Error 429** = cuota gratuita agotada (por minuto o por día): espera y reintenta, no insistas en bucle.

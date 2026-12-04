@@ -73,3 +73,10 @@ Las fotos van en la raíz del proyecto (no en /images/) con el nombre exacto del
 
 ## Notas de estilo
 - Preferencia: respuestas concisas en español
+
+## Base editorial y de contenidos (redes sociales)
+- Documento maestro: `marca/Moreno_Santos_Joiers_Base_Contenido_v1.md` (v1.0, basado en *Dirección artística de marca · v10*).
+- Consultarlo SIEMPRE antes de idear, escribir o diseñar contenido (posts, reels, carruseles, captions, prompts de imagen).
+- Claves: la joya es la protagonista · lila corporativo en gráfica; chocolate/negro/tonos piel en fotografía · tipografías Cormorant Garamond + Jost · 5 pilares (The Jewellery, The Muse, The Details, The Lifestyle, The Atelier) + categoría «The art of wearing jewelry».
+- Reglas obligatorias: nunca generar ni modificar joyas con IA para producto; no inventar precios, materiales ni datos; aviso «Imágenes retocadas con IA; el tono del metal puede variar, consulta en tienda» si hay retoque IA.
+- La carpeta `marca/` está bloqueada en `_redirects` para que no se publique en la web.
