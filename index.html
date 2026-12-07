@@ -1323,7 +1323,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (done) return;
     var cc = document.getElementById('cc-banner');
     var ccVisible = cc && getComputedStyle(cc).display !== 'none';
-    var scrolled = window.scrollY > window.innerHeight * 0.8;
+    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    var scrolled = maxScroll < 150 ? timeUp : window.scrollY > Math.min(window.innerHeight * 0.8, maxScroll * 0.5);
     var nearForm = section && section.getBoundingClientRect().top < window.innerHeight;
     if (scrolled && !ccVisible && !nearForm) {
       bar.hidden = false;
@@ -1334,9 +1335,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
   document.getElementById('subsBarClose').addEventListener('click', function () { done = true; hide(true); });
   document.getElementById('subsBarCta').addEventListener('click', function () { done = true; hide(false); });
-  document.getElementById('newsletterForm').addEventListener('submit', function () {
+  var nf = document.getElementById('newsletterForm');
+  if (nf) nf.addEventListener('submit', function () {
     try { localStorage.setItem(KEY, '1'); } catch (e) {}
   });
+  var timeUp = false;
+  setTimeout(function () { timeUp = true; check(); }, 6000);
   window.addEventListener('scroll', check, { passive: true });
 })();
 </script>
