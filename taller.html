@@ -378,86 +378,142 @@ function ccCloseModal(){document.getElementById('cc-modal').classList.remove('op
 function ccShowBanner(){var b=document.getElementById('cc-banner');b.style.display='flex';if(document.readyState==='complete'){document.body.style.paddingBottom=b.offsetHeight+'px';}else{window.addEventListener('load',function(){document.body.style.paddingBottom=b.offsetHeight+'px';},{once:true});}}function ccSettings(){ccShowBanner();ccOpenModal();}
 </script>
 <script>document.getElementById("anio").textContent=new Date().getFullYear();</script>
+
+<!-- Popup suscripción: primero para suscriptoras -->
 <style>
-  /* ─── BANNER SUSCRIPTORES ─── */
-  .subs-bar {
-    position: fixed; left: 50%; bottom: 1.5rem; z-index: 90;
-    transform: translate(-50%, 150%); opacity: 0;
-    width: calc(100% - 3rem); max-width: 720px;
-    display: flex; align-items: center; gap: 1.5rem;
-    padding: 1rem 1rem 1rem 1.75rem;
+  .subs-pop {
+    position: fixed; inset: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    background: rgba(26,21,32,0.35);
+    opacity: 0; transition: opacity .5s ease;
+  }
+  .subs-pop[hidden] { display: none; }
+  .subs-pop.show { opacity: 1; }
+  .subs-pop-card {
+    position: relative; width: 100%; max-width: 430px;
     background: var(--white); border: 1px solid var(--border);
-    box-shadow: 0 12px 40px rgba(26,21,32,0.14);
-    transition: transform .6s ease, opacity .6s ease;
+    box-shadow: 0 24px 60px rgba(26,21,32,0.18);
+    padding: 2.75rem 2.5rem 2.25rem; text-align: center;
+    transform: translateY(16px); transition: transform .5s ease;
   }
-  .subs-bar[hidden] { display: none; }
-  .subs-bar.show { transform: translate(-50%, 0); opacity: 1; }
-  .subs-bar-text { flex: 1; font-size: 0.74rem; line-height: 1.6; color: var(--ink-mid); }
-  .subs-bar-text strong {
-    display: block; font-family: 'Cormorant Garamond', serif;
-    font-size: 1.25rem; font-weight: 400; color: var(--ink);
-  }
-  .subs-bar-text strong em { color: var(--lilac); }
-  .subs-bar-cta {
-    padding: 0.9rem 1.4rem; background: var(--lilac); color: var(--white);
+  .subs-pop.show .subs-pop-card { transform: translateY(0); }
+  .subs-pop-eyebrow {
     font-family: 'Jost', sans-serif; font-size: 0.6rem; font-weight: 400;
-    letter-spacing: 0.25em; text-transform: uppercase; text-decoration: none;
-    white-space: nowrap; transition: background .3s;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--lilac); margin: 0 0 1rem;
   }
-  .subs-bar-cta:hover { background: var(--ink); }
-  .subs-bar-close {
-    background: none; border: none; cursor: pointer;
-    font-size: 1.3rem; line-height: 1; color: var(--ink-light); padding: 0.3rem;
+  .subs-pop-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.1rem; font-weight: 300; line-height: 1.1;
+    color: var(--ink); margin: 0 0 1rem;
   }
-  .subs-bar-close:hover { color: var(--ink); }
-  @media (max-width: 640px) {
-    .subs-bar { bottom: 0.75rem; width: calc(100% - 1.5rem); flex-wrap: wrap; gap: 0.9rem; padding: 1.1rem 1.1rem 1.1rem 1.25rem; }
-    .subs-bar-text { flex-basis: calc(100% - 2.5rem); }
-    .subs-bar-close { position: absolute; top: 0.5rem; right: 0.5rem; }
-    .subs-bar-cta { flex: 1; text-align: center; }
+  .subs-pop-title em { font-style: italic; color: var(--lilac); }
+  .subs-pop-text {
+    font-family: 'Jost', sans-serif; font-size: 0.78rem; font-weight: 300;
+    line-height: 1.8; color: var(--ink-mid); margin: 0 0 1.75rem;
+  }
+  .subs-pop-form { display: flex; flex-wrap: wrap; }
+  .subs-pop-form[hidden] { display: none; }
+  .subs-pop-form input[type="email"] {
+    flex: 1; min-width: 0; padding: 1rem 1.1rem;
+    background: var(--white); border: 1px solid var(--border); outline: none;
+    font-family: 'Jost', sans-serif; font-size: 0.72rem; font-weight: 300;
+    letter-spacing: 0.06em; color: var(--ink);
+  }
+  .subs-pop-form input[type="email"]:focus { border-color: var(--lilac); }
+  .subs-pop-form button {
+    padding: 1rem 1.2rem; border: none; cursor: pointer;
+    background: var(--lilac); color: var(--white);
+    font-family: 'Jost', sans-serif; font-size: 0.58rem; font-weight: 400;
+    letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap;
+    transition: background .3s;
+  }
+  .subs-pop-form button:hover { background: var(--ink); }
+  .subs-pop-consent {
+    flex-basis: 100%; display: flex; gap: 0.45rem; align-items: flex-start;
+    margin-top: 0.9rem; text-align: left;
+    font-family: 'Jost', sans-serif; font-size: 0.64rem; font-weight: 300;
+    line-height: 1.6; letter-spacing: 0.03em; color: var(--ink-mid);
+  }
+  .subs-pop-consent input { flex: none; margin: 0.15rem 0 0; }
+  .subs-pop-consent a { color: var(--lilac); }
+  .subs-pop-ok {
+    font-family: 'Jost', sans-serif; font-size: 0.78rem;
+    color: var(--lilac); letter-spacing: 0.06em; padding: 0.5rem 0 0.25rem;
+  }
+  .subs-pop-close {
+    position: absolute; top: 0.6rem; right: 0.7rem;
+    background: none; border: none; cursor: pointer; padding: 0.3rem;
+    font-size: 1.4rem; line-height: 1; color: var(--ink-light);
+  }
+  .subs-pop-close:hover { color: var(--ink); }
+  @media (max-width: 480px) {
+    .subs-pop-card { padding: 2.25rem 1.5rem 1.75rem; }
+    .subs-pop-title { font-size: 1.8rem; }
+    .subs-pop-form input[type="email"] { flex-basis: 100%; }
+    .subs-pop-form button { flex-basis: 100%; padding: 1rem; }
   }
 </style>
-<!-- Banner: primero para suscriptoras -->
-<aside class="subs-bar" id="subsBar" aria-label="Suscripción a novedades" hidden>
-  <p class="subs-bar-text"><strong>Primero para <em>suscriptoras</em></strong>Las nuevas colecciones llegan antes a tu correo que a la web.</p>
-  <a class="subs-bar-cta" href="/#suscriptores" id="subsBarCta">Quiero verlo antes</a>
-  <button class="subs-bar-close" id="subsBarClose" aria-label="Cerrar">&times;</button>
-</aside>
+<div class="subs-pop" id="subsPop" role="dialog" aria-modal="true" aria-labelledby="subsPopTitle" hidden>
+  <div class="subs-pop-card">
+    <button class="subs-pop-close" id="subsPopClose" aria-label="Cerrar">&times;</button>
+    <p class="subs-pop-eyebrow">Primero para suscriptoras</p>
+    <h2 class="subs-pop-title" id="subsPopTitle">Míralo <em>antes que nadie</em></h2>
+    <p class="subs-pop-text">Las nuevas colecciones y marcas llegan primero a tu correo, antes que a la web o a Instagram.</p>
+    <form class="subs-pop-form" id="subsPopForm" name="newsletter">
+      <input type="hidden" name="form-name" value="newsletter">
+      <input type="hidden" name="subject" value="[SUSCRIPCIÓN]">
+      <input type="email" name="email" placeholder="Tu correo electrónico" required>
+      <button type="submit">Quiero verlo antes</button>
+      <label class="subs-pop-consent">
+        <input type="checkbox" name="consentimiento" value="si" required>
+        <span>Acepto recibir por correo las novedades de Moreno Santos Joiers y he leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
+      </label>
+    </form>
+    <p class="subs-pop-ok" id="subsPopOk" hidden>✦ ¡Gracias! Serás de las primeras en ver lo próximo que llegue.</p>
+  </div>
+</div>
 <script>
 (function () {
-  var KEY = 'ms-subs-bar', bar = document.getElementById('subsBar');
+  var KEY = 'ms-subs-pop', pop = document.getElementById('subsPop');
   try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-  var section = document.getElementById('suscriptores'), done = false;
-  function hide(remember) {
-    bar.classList.remove('show');
-    if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
-    window.removeEventListener('scroll', check);
-  }
-  function check() {
-    if (done) return;
+  function remember() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+  var shown = false;
+  function open() {
+    if (shown) return;
     var cc = document.getElementById('cc-banner');
-    var ccVisible = cc && getComputedStyle(cc).display !== 'none';
-    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    var scrolled = maxScroll < 150 ? timeUp : window.scrollY > Math.min(window.innerHeight * 0.8, maxScroll * 0.5);
-    var nearForm = section && section.getBoundingClientRect().top < window.innerHeight;
-    if (scrolled && !ccVisible && !nearForm) {
-      bar.hidden = false;
-      requestAnimationFrame(function () { bar.classList.add('show'); });
-    } else {
-      bar.classList.remove('show');
-    }
+    if (cc && getComputedStyle(cc).display !== 'none') { setTimeout(open, 2000); return; }
+    shown = true; remember();
+    pop.hidden = false;
+    requestAnimationFrame(function () { pop.classList.add('show'); });
   }
-  document.getElementById('subsBarClose').addEventListener('click', function () { done = true; hide(true); });
-  document.getElementById('subsBarCta').addEventListener('click', function () { done = true; hide(false); });
+  function close() {
+    pop.classList.remove('show');
+    setTimeout(function () { pop.hidden = true; }, 500);
+  }
+  document.getElementById('subsPopClose').addEventListener('click', close);
+  pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) close(); });
   var nf = document.getElementById('newsletterForm');
-  if (nf) nf.addEventListener('submit', function () {
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+  if (nf) nf.addEventListener('submit', remember);
+  var form = document.getElementById('subsPopForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(form)).toString()
+    }).then(function () {
+      form.hidden = true;
+      document.getElementById('subsPopOk').hidden = false;
+      setTimeout(close, 3500);
+    }).catch(function () {
+      alert('Ha habido un error. Por favor, inténtalo de nuevo.');
+    });
   });
-  var timeUp = false;
-  setTimeout(function () { timeUp = true; check(); }, 6000);
-  window.addEventListener('scroll', check, { passive: true });
+  setTimeout(open, 8000);
 })();
 </script>
-
 </body>
 </html>
